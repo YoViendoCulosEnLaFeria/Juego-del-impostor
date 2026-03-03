@@ -1,0 +1,106 @@
+# Principal.py
+import pygame
+from Partida import Partida
+from Graficos import Graficos
+
+
+def main():
+    pygame.init()
+    reloj = pygame.time.Clock()
+
+    partida = Partida()
+    graficos = Graficos()
+
+    en_menu = True
+    ejecutando = True
+
+    while ejecutando:
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                ejecutando = False
+
+            if en_menu and evento.type == pygame.MOUSEBUTTONDOWN:
+                if graficos.click_en_jugar(evento.pos):
+                    partida.iniciar()
+                    en_menu = False
+                    print("Juego iniciado")
+
+        if en_menu:
+            graficos.dibujar_menu()
+        else:
+            graficos.pantalla.fill((0, 0, 0))
+            # Aquí irá la pantalla de juego más adelante
+
+        pygame.display.flip()
+        reloj.tick(60)
+
+    pygame.quit()
+
+
+if __name__ == "__main__":
+    main()
+    # Principal.py
+import pygame
+from Partida import Partida
+from Graficos import Graficos
+
+
+MENU = 0
+NOMBRE = 1
+
+
+def main():
+    pygame.init()
+    reloj = pygame.time.Clock()
+
+    partida = Partida()
+    graficos = Graficos()
+
+    estado = MENU
+    ejecutando = True
+
+    nombre = ""
+    escribiendo = False
+
+    while ejecutando:
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                ejecutando = False
+
+            # --- MENÚ ---
+            if estado == MENU and evento.type == pygame.MOUSEBUTTONDOWN:
+                if graficos.click_en_jugar(evento.pos):
+                    estado = NOMBRE
+
+            # --- PANTALLA NOMBRE ---
+            if estado == NOMBRE:
+                if evento.type == pygame.MOUSEBUTTONDOWN:
+                    escribiendo = graficos.click_en_input(evento.pos)
+
+                    if graficos.click_en_siguiente(evento.pos) and nombre.strip():
+                        partida.set_nombre(nombre)
+                        partida.iniciar()
+                        print("Nombre:", partida.nombre_jugador)
+                        print("Juego iniciado")
+
+                if evento.type == pygame.KEYDOWN and escribiendo:
+                    if evento.key == pygame.K_BACKSPACE:
+                        nombre = nombre[:-1]
+                    elif len(nombre) < 15:
+                        nombre += evento.unicode
+
+        # --- DIBUJADO ---
+        if estado == MENU:
+            graficos.dibujar_menu()
+
+        elif estado == NOMBRE:
+            graficos.dibujar_pantalla_nombre(nombre)
+
+        pygame.display.flip()
+        reloj.tick(60)
+
+    pygame.quit()
+
+
+if __name__ == "__main__":
+    main()

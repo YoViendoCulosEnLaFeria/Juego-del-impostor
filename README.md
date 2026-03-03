@@ -1,2 +1,0 @@
-# Juego-del-impostor
-juego
